@@ -14,6 +14,11 @@ public final class DoomMace extends JavaPlugin {
 
         saveDefaultConfig();
 
+        getServer().getPluginManager().registerEvents(
+                new DoomMaceListener(this),
+                this
+        );
+
         getLogger().info("DoomMaceV2 has been enabled!");
     }
 
