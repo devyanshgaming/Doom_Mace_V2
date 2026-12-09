@@ -1,22 +1,15 @@
 
 # Doom Mace V2 Settings
 
-# Prevents crafting more than one Doom Mace
-crafted-once: false
-
-# Doom Smash settings
 doom-smash:
   damage: 30.0
   radius: 5.0
   cooldown-seconds: 18
 
-# Normal attack multiplier
 normal-attack-multiplier: 1.5
 
-# Visual effects
 effects:
   crimson-particles: true
   explosion-sound: true
 
-# Block destruction
 block-breaking: true
