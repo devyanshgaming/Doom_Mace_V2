@@ -1,0 +1,7 @@
+
+name: DoomMaceV2
+version: 2.0.0
+main: com.orangemc.doommace.DoomMace
+api-version: '1.21'
+author: OrangeMC
+description: Overpowered Doom Mace plugin for OrangeMC
