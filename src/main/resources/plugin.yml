@@ -4,4 +4,15 @@ version: 2.0.0
 main: com.orangemc.doommace.DoomMace
 api-version: '1.21'
 author: OrangeMC
-description: Overpowered Doom Mace plugin for OrangeMC
+description: Overpowered admin-exclusive Doom Mace plugin
+
+commands:
+  doommace:
+    description: Doom Mace administration command
+    usage: /doommace give <player>
+    permission: doommace.admin
+
+permissions:
+  doommace.admin:
+    description: Allows giving Doom Maces
+    default: op
