@@ -1,7 +1,6 @@
 
 package com.orangemc.doommace;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -18,40 +17,31 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
 public class DoomMaceListener implements Listener {
 
     private final DoomMace plugin;
-    private final NamespacedKey recipeKey;
-
-    private final Map<UUID, Long> cooldowns = new HashMap<>();
 
     public DoomMaceListener(DoomMace plugin) {
         this.plugin = plugin;
-        this.recipeKey = new NamespacedKey(plugin, "doom_mace_recipe");
-
-        registerRecipe();
     }
 
-    // Configuration settings
     private double getSmashDamage() {
-        return plugin.getConfig().getDouble("doom-smash.damage", 30.0);
+        return plugin.getConfig().getDouble(
+                "doom-smash.damage", 30.0
+        );
     }
 
     private double getExplosionRadius() {
-        return plugin.getConfig().getDouble("doom-smash.radius", 5.0);
+        return plugin.getConfig().getDouble(
+                "doom-smash.radius", 5.0
+        );
     }
 
     private long getCooldownMs() {
@@ -60,7 +50,6 @@ public class DoomMaceListener implements Listener {
         ) * 1000L;
     }
 
-    // Create the custom Doom Mace
     public ItemStack createDoomMace() {
         ItemStack mace = new ItemStack(Material.MACE);
         ItemMeta meta = mace.getItemMeta();
@@ -78,7 +67,6 @@ public class DoomMaceListener implements Listener {
         return mace;
     }
 
-    // Check whether an item is the Doom Mace
     private boolean isDoomMace(ItemStack item) {
         if (item == null || item.getType() != Material.MACE
                 || !item.hasItemMeta()) {
@@ -91,48 +79,6 @@ public class DoomMaceListener implements Listener {
         );
     }
 
-    // Register crafting recipe
-    private void registerRecipe() {
-        ShapedRecipe recipe = new ShapedRecipe(
-                recipeKey,
-                createDoomMace()
-        );
-
-        recipe.shape(
-                "GPG",
-                "SIS",
-                "GPG"
-        );
-
-        recipe.setIngredient('G', Material.GOLD_BLOCK);
-        recipe.setIngredient('P', Material.GUNPOWDER);
-        recipe.setIngredient('S', Material.SAND);
-        recipe.setIngredient('I', Material.IRON_SWORD);
-
-        Bukkit.addRecipe(recipe);
-    }
-
-    // Allow only one Doom Mace to be crafted
-    @EventHandler
-    public void onCraft(CraftItemEvent event) {
-        if (!(event.getRecipe() instanceof ShapedRecipe recipe)) {
-            return;
-        }
-
-        if (!recipe.getKey().equals(recipeKey)) {
-            return;
-        }
-
-        if (plugin.getConfig().getBoolean("crafted-once", false)) {
-            event.setCancelled(true);
-            return;
-        }
-
-        plugin.getConfig().set("crafted-once", true);
-        plugin.saveConfig();
-    }
-
-    // Normal attack damage: 1.5x vanilla by default
     @EventHandler
     public void onAttack(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player player)) {
@@ -151,7 +97,6 @@ public class DoomMaceListener implements Listener {
         event.setDamage(event.getDamage() * multiplier);
     }
 
-    // Right-click to activate Doom Smash
     @EventHandler
     public void onRightClick(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND) {
@@ -175,8 +120,7 @@ public class DoomMaceListener implements Listener {
         event.setCancelled(true);
 
         long now = System.currentTimeMillis();
-
-        long readyAt = cooldowns.getOrDefault(
+        long readyAt = plugin.getCooldowns().getOrDefault(
                 player.getUniqueId(), 0L
         );
 
@@ -190,7 +134,7 @@ public class DoomMaceListener implements Listener {
             return;
         }
 
-        cooldowns.put(
+        plugin.getCooldowns().put(
                 player.getUniqueId(),
                 now + getCooldownMs()
         );
@@ -198,15 +142,12 @@ public class DoomMaceListener implements Listener {
         doomSmash(player);
     }
 
-    // Doom Smash ability
     private void doomSmash(Player player) {
         Location center = player.getLocation().add(0, 0.5, 0);
         World world = player.getWorld();
 
-        // Sound effect
         if (plugin.getConfig().getBoolean(
                 "effects.explosion-sound", true)) {
-
             world.playSound(
                     center,
                     Sound.ENTITY_GENERIC_EXPLODE,
@@ -215,10 +156,8 @@ public class DoomMaceListener implements Listener {
             );
         }
 
-        // Crimson visual effects
         if (plugin.getConfig().getBoolean(
                 "effects.crimson-particles", true)) {
-
             world.spawnParticle(
                     Particle.EXPLOSION_EMITTER,
                     center,
@@ -239,7 +178,6 @@ public class DoomMaceListener implements Listener {
 
         double radius = getExplosionRadius();
 
-        // Damage nearby living entities, excluding the wielder
         for (Entity entity : world.getNearbyEntities(
                 center, radius, radius, radius)) {
 
@@ -254,7 +192,6 @@ public class DoomMaceListener implements Listener {
 
             target.damage(getSmashDamage(), player);
 
-            // Knockback
             Vector knockback = target.getLocation()
                     .toVector()
                     .subtract(center.toVector());
@@ -266,7 +203,6 @@ public class DoomMaceListener implements Listener {
             }
         }
 
-        // Destroy nearby blocks if enabled
         if (plugin.getConfig().getBoolean(
                 "block-breaking", true)) {
 
